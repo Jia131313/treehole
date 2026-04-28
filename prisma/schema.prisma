@@ -1,0 +1,92 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model AnonUser {
+  id         String   @id @default(cuid())
+  anonIdHash String   @unique
+  createdAt  DateTime @default(now())
+
+  posts    Post[]
+  comments Comment[]
+
+  conversationsA Conversation[] @relation("ConvA")
+  conversationsB Conversation[] @relation("ConvB")
+  sentMsgs       Message[]      @relation("SentMessages")
+  reports        Report[]
+}
+
+model Post {
+  id        String    @id @default(cuid())
+  authorId  String
+  content   String
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  author   AnonUser  @relation(fields: [authorId], references: [id])
+  comments Comment[]
+
+  @@index([createdAt])
+}
+
+model Comment {
+  id        String    @id @default(cuid())
+  postId    String
+  authorId  String
+  content   String
+  createdAt DateTime  @default(now())
+  deletedAt DateTime?
+
+  post   Post     @relation(fields: [postId], references: [id])
+  author AnonUser @relation(fields: [authorId], references: [id])
+
+  @@index([postId, createdAt])
+}
+
+model Conversation {
+  id            String   @id @default(cuid())
+  userAId       String
+  userBId       String
+  createdAt     DateTime @default(now())
+  lastMessageAt DateTime @default(now())
+
+  userA    AnonUser  @relation("ConvA", fields: [userAId], references: [id])
+  userB    AnonUser  @relation("ConvB", fields: [userBId], references: [id])
+  messages Message[]
+
+  @@unique([userAId, userBId])
+  @@index([userAId, lastMessageAt])
+  @@index([userBId, lastMessageAt])
+}
+
+model Message {
+  id             String    @id @default(cuid())
+  conversationId String
+  senderId       String
+  content        String
+  createdAt      DateTime  @default(now())
+  deletedAt      DateTime?
+
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+  sender       AnonUser     @relation("SentMessages", fields: [senderId], references: [id])
+
+  @@index([conversationId, createdAt])
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  reporterId String
+  targetType String // "POST" | "COMMENT" | "MESSAGE"
+  targetId   String
+  reason     String?
+  createdAt  DateTime @default(now())
+
+  reporter AnonUser @relation(fields: [reporterId], references: [id])
+
+  @@index([targetType, targetId, createdAt])
+}

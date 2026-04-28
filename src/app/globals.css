@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #fbfaf8;
+  --paper-2: #f4f2ed;
+  --ink: #121212;
+  --muted: rgba(18, 18, 18, 0.62);
+  --ring: rgba(18, 18, 18, 0.12);
+  --shadow: 0 1px 0 rgba(18, 18, 18, 0.05), 0 12px 34px rgba(18, 18, 18, 0.08);
+  --shadow-soft: 0 1px 0 rgba(18, 18, 18, 0.04), 0 18px 60px rgba(18, 18, 18, 0.07);
+}
+
+@theme inline {
+  --color-background: var(--paper);
+  --color-foreground: var(--ink);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0b0b0c;
+    --paper-2: #0f0f12;
+    --ink: #f1f1f1;
+    --muted: rgba(241, 241, 241, 0.68);
+    --ring: rgba(241, 241, 241, 0.14);
+    --shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 18px 70px rgba(0, 0, 0, 0.55);
+    --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.05), 0 26px 90px rgba(0, 0, 0, 0.6);
+  }
+}
+
+body {
+  background:
+    radial-gradient(1200px 600px at 20% -10%, rgba(255, 226, 197, 0.45), transparent 60%),
+    radial-gradient(900px 460px at 90% 0%, rgba(196, 214, 255, 0.35), transparent 55%),
+    radial-gradient(800px 520px at 40% 110%, rgba(206, 255, 230, 0.22), transparent 58%),
+    linear-gradient(180deg, var(--paper), var(--paper-2));
+  color: var(--ink);
+  font-family: var(--font-noto-sans-sc), var(--font-geist-sans), ui-sans-serif,
+    system-ui, -apple-system, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(255, 193, 133, 0.45);
+}
+
+/* 让 textarea 等在 iOS/部分 WebView 中更顺滑 */
+textarea,
+input,
+button {
+  font: inherit;
+}
